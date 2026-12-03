@@ -45,7 +45,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.93" />
+        <PackageReference Include="Soenneker.Esbuild.Util" Version="11.0.94" />
     </ItemGroup>
 
     <ItemGroup>

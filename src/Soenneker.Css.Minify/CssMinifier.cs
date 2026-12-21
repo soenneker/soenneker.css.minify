@@ -34,12 +34,16 @@ public sealed class CssMinifier : ICssMinifier
         await _fileUtil.Write(outputPath, minified, cancellationToken: cancellationToken).NoSync();
     }
 
-    private async ValueTask<string> MinifyCore(string? css, string? sourcefile, CancellationToken cancellationToken)
+    private ValueTask<string> MinifyCore(string? css, string? sourcefile, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        if (string.IsNullOrWhiteSpace(css))
-            return string.Empty;
+        if (cancellationToken.IsCancellationRequested)
+            return ValueTask.FromCanceled<string>(cancellationToken);
 
+        return string.IsNullOrWhiteSpace(css) ? ValueTask.FromResult(string.Empty) : Transform(css, sourcefile, cancellationToken);
+    }
+
+    private async ValueTask<string> Transform(string css, string? sourcefile, CancellationToken cancellationToken)
+    {
         EsbuildCommandResult result = await _esbuildUtil.Transform(css, new EsbuildTransformOptions
         {
             Loader = "css",

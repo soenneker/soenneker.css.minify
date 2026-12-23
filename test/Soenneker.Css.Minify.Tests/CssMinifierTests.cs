@@ -1,3 +1,5 @@
+using Soenneker.Utils.Directory.Abstract;
+using Soenneker.Utils.File.Abstract;
 using System;
 using System.IO;
 using System.Threading;
@@ -67,18 +69,18 @@ public sealed class CssMinifierTests : HostedUnitTest
     public async Task MinifyFile_writes_output()
     {
         string directory = Path.Combine(Path.GetTempPath(), $"cssminify-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(directory);
+        await Resolve<IDirectoryUtil>(true).Create(directory);
         try
         {
             string inputPath = Path.Combine(directory, "input.css");
             string outputPath = Path.Combine(directory, "output.css");
-            await File.WriteAllTextAsync(inputPath, "body { margin: 0px; color: red; }");
+            await Resolve<IFileUtil>(true).Write(inputPath, "body { margin: 0px; color: red; }");
             await _sut.MinifyFile(inputPath, outputPath);
-            (await File.ReadAllTextAsync(outputPath)).Trim().Should().Be("body{margin:0;color:red}");
+            (await Resolve<IFileUtil>(true).Read(outputPath)).Trim().Should().Be("body{margin:0;color:red}");
         }
         finally
         {
-            Directory.Delete(directory, recursive: true);
+            await Resolve<IDirectoryUtil>(true).Delete(directory);
         }
     }
 
